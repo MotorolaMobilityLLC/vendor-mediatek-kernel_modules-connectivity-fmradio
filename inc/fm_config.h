@@ -14,6 +14,7 @@
 #ifndef __FM_CONFIG_H__
 #define __FM_CONFIG_H__
 
+#include "config.h"
 #include "fm_typedef.h"
 #include "fm_rds.h"
 #include "fm_dbg.h"

@@ -1487,10 +1487,9 @@ static signed int rds_retrieve_g2(unsigned short *source, unsigned char subtype,
 {
 	signed int ret = 0;
 	unsigned short crc, cbc;
-	unsigned short blkA, blkB, blkC, blkD;
+	unsigned short blkB, blkC, blkD;
 	unsigned char *fresh, *once, *twice, *display;
 	unsigned short *event;
-	unsigned int *flag;
 	unsigned short i = 0;
 	static struct fm_state_machine rt_sm = {
 		.state = RDS_RT_START,
@@ -1525,7 +1524,6 @@ static signed int rds_retrieve_g2(unsigned short *source, unsigned char subtype,
 		return -FM_EPARA;
 	}
 	/* source */
-	blkA = source[0];
 	blkB = source[1];
 	blkC = source[2];
 	blkD = source[3];
@@ -1537,7 +1535,6 @@ static signed int rds_retrieve_g2(unsigned short *source, unsigned char subtype,
 	twice = target->RT_Data.TextData[2];
 	display = target->RT_Data.TextData[3];
 	event = &target->event_status;
-	flag = &target->RDSFlag.flag_status;
 	bufsize = sizeof(target->RT_Data.TextData[0]);
 	rt_bm.bm = target->RT_Data.Addr_Cnt;
 
@@ -1706,13 +1703,12 @@ static signed int rds_retrieve_g4(unsigned short *block_data, unsigned char SubT
 static signed int rds_retrieve_g14(unsigned short *block_data, unsigned char SubType, struct rds_t *pstRDSData)
 {
 	static signed short preAFON_Num;
-	unsigned char TP_ON, TA_ON, PI_ON, AF_H, AF_L, indx, indx2, num;
+	unsigned char TP_ON, TA_ON, AF_H, AF_L, indx, indx2, num;
 	unsigned short PS_Num = 0;
 	signed int ret = 0;
 
 	WCN_DBG(FM_DBG | RDSC, "RetrieveGroup14 %d\n", SubType);
 	/* SubType = (*(block_data+1)&0x0800)>>11; */
-	PI_ON = block_data[3];
 	TP_ON = block_data[1] & 0x0010;
 
 	if ((!SubType) && (block_data[4] & FM_RDS_GDBK_IND_C)) {

@@ -1898,10 +1898,6 @@ static const unsigned short connac2x_SPI_hopping_list[] = {
 	6510, 6520, 6530, 7780, 7790, 7800, 7810, 7820, 9090, 9100, 9110, 9120, 10380, 10390, 10400, 10410, 10420
 };
 
-static const unsigned short connac2x_I2S_hopping_list[] = {
-	6550, 6760, 6960, 6970, 7170, 7370, 7580, 7780, 7990, 8810, 9210, 9220, 10240
-};
-
 static const unsigned short mt6635_c2x_TDD_list[] = {
 	0x0000, 0x0000, 0x0000, 0x0000, 0x0000,	/* 6500~6595 */
 	0x0000, 0x0000, 0x0000, 0x0000, 0x0000,	/* 6600~6695 */

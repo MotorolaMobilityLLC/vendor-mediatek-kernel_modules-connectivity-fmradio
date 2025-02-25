@@ -2043,10 +2043,6 @@ static const unsigned short mt6631_SPI_hopping_list[] = {
 	6510, 6520, 6530, 7780, 7790, 7800, 7810, 7820, 9090, 9100, 9110, 9120, 10380, 10390, 10400, 10410, 10420
 };
 
-static const unsigned short mt6631_I2S_hopping_list[] = {
-	6550, 6760, 6960, 6970, 7170, 7370, 7580, 7780, 7990, 8810, 9210, 9220, 10240
-};
-
 /* return value: 0, not a de-sense channel; 1, this is a de-sense channel; else error no */
 static signed int mt6631_is_dese_chan(unsigned short freq)
 {
