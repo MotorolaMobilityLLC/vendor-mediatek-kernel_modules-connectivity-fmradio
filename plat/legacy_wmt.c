@@ -267,7 +267,20 @@ static unsigned int drv_get_get_adie(void)
 #elif defined(MT6635_FM)
 	return 0x6635;
 #else
-	return mtk_wcn_wmt_ic_info_get(WMTCHIN_ADIE);
+	unsigned int adie = 0;
+	int retry = 0;
+
+	while (adie == 0) {
+		if (retry > 100) {
+			WCN_DBG(FM_ERR | CHIP, "cannot get adie\n");
+			break;
+		}
+		adie = mtk_wcn_wmt_ic_info_get(WMTCHIN_ADIE);
+		msleep(50);
+		retry++;
+	}
+
+	return adie;
 #endif
 }
 

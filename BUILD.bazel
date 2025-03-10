@@ -56,8 +56,8 @@ define_mgk_ddk_ko(
     ]),
     local_defines = [
         "MTK_WCN_WMT_STP_EXP_SYMBOL_ABSTRACT",
-        "CFG_FM_CONNAC2=0",
         "WMT_IDC_SUPPORT=1",
+        "CFG_FM_CONNAC2=0",
     ],
     out = "fmradio_drv_mt6631_6635.ko",
     copts = [
@@ -91,7 +91,6 @@ define_mgk_ddk_ko(
         "**/*.h"
     ]),
     local_defines = [
-        "MTK_WCN_WMT_STP_EXP_SYMBOL_ABSTRACT",
         "CFG_FM_CONNAC2=1",
         "FM_DTS_PROBE",
     ],

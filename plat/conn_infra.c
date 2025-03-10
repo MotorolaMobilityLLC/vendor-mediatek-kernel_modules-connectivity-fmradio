@@ -10,6 +10,7 @@
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  * See http://www.gnu.org/licenses/gpl-2.0.html for more details.
  */
+#include <linux/delay.h>
 
 #include "plat.h"
 
@@ -1459,7 +1460,20 @@ static unsigned char drv_get_top_index(void)
 
 static unsigned int drv_get_get_adie(void)
 {
-	return conninfra_get_ic_info(CONNSYS_ADIE_CHIPID);
+	unsigned int adie = 0;
+	int retry = 0;
+
+	while (adie == 0) {
+		if (retry > 100) {
+			WCN_DBG(FM_ERR | CHIP, "cannot get adie\n");
+			break;
+		}
+		adie = conninfra_get_ic_info(CONNSYS_ADIE_CHIPID);
+		msleep(50);
+		retry++;
+	}
+
+	return adie;
 }
 
 #if CFG_FM_CONNAC2
