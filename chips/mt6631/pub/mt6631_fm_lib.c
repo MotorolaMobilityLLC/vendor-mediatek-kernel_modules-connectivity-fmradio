@@ -1487,7 +1487,9 @@ static signed int mt6631_full_cqi_get(signed int min_freq, signed int max_freq, 
 		freq = min;
 		pos = 0;
 		fm_memcpy(cqi_log_path, FM_CQI_LOG_PATH, strlen(FM_CQI_LOG_PATH));
-		if (sprintf(&cqi_log_path[strlen(FM_CQI_LOG_PATH)], "%d.txt", k + 1) < 0)
+		if (snprintf(&cqi_log_path[strlen(FM_CQI_LOG_PATH)],
+			     sizeof(cqi_log_path) - strlen(FM_CQI_LOG_PATH),
+			     "%d.txt", k + 1) < 0)
 			WCN_DBG(FM_NTC | CHIP, "sprintf fail\n");
 		fm_file_write(cqi_log_path, cqi_log_title, strlen(cqi_log_title), &pos);
 		for (j = 0; j < num; j++) {
@@ -1510,7 +1512,7 @@ static signed int mt6631_full_cqi_get(signed int min_freq, signed int max_freq, 
 						p_cqi[i].atdc, p_cqi[i].prx, p_cqi[i].atdev,
 						p_cqi[i].smg, p_cqi[i].drssi);
 					/* format to buffer */
-					if (sprintf(cqi_log_buf,
+					if (snprintf(cqi_log_buf, sizeof(cqi_log_buf),
 							"%04d, %04x, %04x, %04x, %04x, %04x, %04x, %04x, %04x, %04x, %04x,\n",
 							p_cqi[i].ch, p_cqi[i].rssi, p_cqi[i].pamd,
 							p_cqi[i].pr, p_cqi[i].fpamd, p_cqi[i].mr,
