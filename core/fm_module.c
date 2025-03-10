@@ -529,12 +529,13 @@ static long fm_ops_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 			WCN_DBG(FM_ERR | MAIN, "Not support FM_IOCTL_HOST_RDWR\n");
 			ret = -EFAULT;
 			goto out;
-#endif
+#else
 			if (g_dbg_level != 0xfffffff7) {
 				WCN_DBG(FM_ERR | MAIN, "Not support FM_IOCTL_HOST_RDWR\n");
 				ret = -EFAULT;
 				goto out;
 			}
+#endif /* CONFIG_MTK_USER_BUILD */
 #endif /* !DEBUG_FM */
 			if (copy_from_user(&parm_ctl, (void *)arg, sizeof(struct fm_host_rw_parm))) {
 				WCN_DBG(FM_ALT | MAIN, "copy from user error\n");
