@@ -2312,9 +2312,10 @@ static signed int fm_callback_register(struct fm_callback *cb)
 	return 0;
 }
 
-static signed int fm_ops_register(struct fm_lowlevel_ops *ops)
+static signed int __fm_ops_register(struct fm_lowlevel_ops *ops)
 {
 	signed int ret = 0;
+	struct fm_hw_info hwinfo;
 
 	ret = fm_wcn_ops_register();
 	if (ret) {
@@ -2346,8 +2347,39 @@ static signed int fm_ops_register(struct fm_lowlevel_ops *ops)
 		return ret;
 	}
 
+	/* this wake_lock is used by legacy project */
+	if (fm_low_ops.bi.hwinfo_get) {
+		ret = fm_low_ops.bi.hwinfo_get(&hwinfo);
+		if (hwinfo.chip_id < FM_CHIP_CAN_SUSPEND) {
+			fm_wake_lock = fm_wakelock_create("fm_wakelock");
+			if (!fm_wake_lock) {
+				WCN_DBG(FM_ERR | MAIN,
+					"fm_wakelock_create Failed\n");
+				return -1;
+			}
+		} else {
+			fm_wake_lock = NULL;
+		}
+	}
+
 	return ret;
 }
+
+signed int fm_ops_register(void)
+{
+	signed int ret = 0;
+
+	if (fm_wcn_ops.ei.low_ops_register)
+		goto end;
+
+	ret = __fm_ops_register(&fm_low_ops);
+
+	WCN_DBG(FM_NTC | MAIN, "fm ops registered ret:%u\n", ret);
+
+end:
+	return ret;
+}
+
 static signed int fm_callback_unregister(struct fm_callback *cb)
 {
 	if (cb == NULL) {
@@ -2728,16 +2760,8 @@ signed int fm_dev_destroy(struct fm *fm)
 signed int fm_env_setup(void)
 {
 	signed int ret = 0;
-	struct fm_hw_info hwinfo;
 
 	WCN_DBG(FM_NTC | MAIN, "%s\n", __func__);
-
-	ret = fm_ops_register(&fm_low_ops);
-	if (ret)
-		return ret;
-
-	WCN_DBG(FM_NTC | MAIN, "fm ops registered\n");
-
 
 	fm_ops_lock = fm_lock_create("ops_lock");
 	if (!fm_ops_lock)
@@ -2798,20 +2822,6 @@ signed int fm_env_setup(void)
 	if (ret) {
 		WCN_DBG(FM_ERR | MAIN, "fm link setup Failed\n");
 		return -1;
-	}
-
-	/* this wake_lock is used by legacy project */
-	if (fm_low_ops.bi.hwinfo_get) {
-		ret = fm_low_ops.bi.hwinfo_get(&hwinfo);
-		if (hwinfo.chip_id < FM_CHIP_CAN_SUSPEND) {
-			fm_wake_lock = fm_wakelock_create("fm_wakelock");
-			if (!fm_wake_lock) {
-				WCN_DBG(FM_ERR | MAIN, "fm_wakelock_init Failed\n");
-				return -1;
-			}
-		} else {
-			fm_wake_lock = NULL;
-		}
 	}
 
 	return ret;

@@ -335,6 +335,7 @@ extern signed int fm_dev_destroy(struct fm *fm);
 /* fm main basic APIs */
 extern enum fm_pwr_state fm_pwr_state_get(struct fm *fmp);
 extern enum fm_pwr_state fm_pwr_state_set(struct fm *fmp, enum fm_pwr_state sta);
+extern signed int fm_ops_register(void);
 extern signed int fm_open(struct fm *fmp);
 extern signed int fm_close(struct fm *fmp);
 extern signed int fm_rds_read(struct fm *fmp, signed char *dst, signed int len);

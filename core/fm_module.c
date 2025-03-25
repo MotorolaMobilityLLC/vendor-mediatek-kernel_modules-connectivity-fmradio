@@ -1281,6 +1281,11 @@ static signed int fm_ops_open(struct inode *inode, struct file *filp)
 		return ret;
 	}
 
+	if (fm_ops_register()) {
+		ret = -FM_EPARA;
+		return ret;
+	}
+
 	ret = fm_open(fm);
 	filp->private_data = fm;
 	atomic_inc(&g_fm_ops_cnt);
