@@ -2365,6 +2365,29 @@ static signed int __fm_ops_register(struct fm_lowlevel_ops *ops)
 	return ret;
 }
 
+static signed short fm_cust_config_setting(void)
+{
+	unsigned short chipid = 0;
+	enum fm_cfg_chip_type type = FM_CHIP_TYPE_MAX;
+
+	if (fm_low_ops.bi.chipid_get)
+		chipid = fm_low_ops.bi.chipid_get();
+
+	if (chipid == 0) {
+		WCN_DBG(FM_ERR | MAIN, "Invalid chipid:0x%x\n", chipid);
+		return -1;
+	}
+
+	fm_which_chip(chipid, &type);
+	WCN_DBG(FM_NTC | MAIN, "chipid:0x%x, chip type:%d\n", chipid, type);
+
+	fm_cust_config_chip(chipid, type);
+	/* init customer config parameter */
+	fm_cust_config_setup(NULL);
+
+	return 0;
+}
+
 signed int fm_ops_register(void)
 {
 	signed int ret = 0;
@@ -2373,9 +2396,14 @@ signed int fm_ops_register(void)
 		goto end;
 
 	ret = __fm_ops_register(&fm_low_ops);
+	if (ret != 0)
+		goto end;
 
-	WCN_DBG(FM_NTC | MAIN, "fm ops registered ret:%u\n", ret);
+	ret = fm_cust_config_setting();
+	if (ret != 0)
+		goto end;
 
+	WCN_DBG(FM_NTC | MAIN, "fm ops registered\n");
 end:
 	return ret;
 }
@@ -2422,30 +2450,10 @@ static signed int fm_ops_unregister(struct fm_lowlevel_ops *ops)
 	return ret;
 }
 
-static signed short fm_cust_config_setting(void)
-{
-	unsigned short chipid = 0;
-	enum fm_cfg_chip_type type = FM_CHIP_TYPE_MAX;
-
-	if (fm_low_ops.bi.chipid_get)
-		chipid = fm_low_ops.bi.chipid_get();
-	fm_which_chip(chipid, &type);
-	WCN_DBG(FM_NTC | MAIN, "chipid:0x%x, chip type:%d\n", chipid, type);
-
-	fm_cust_config_chip(chipid, type);
-	/* init customer config parameter */
-	fm_cust_config_setup(NULL);
-
-	return 0;
-}
-
 struct fm *fm_dev_init(unsigned int arg)
 {
 	signed int ret = 0;
 	struct fm *fm = NULL;
-
-/* if (!fm_low_ops.ri.rds_bci_get) */
-/* return NULL; */
 
 	/* alloc fm main data structure */
 	fm = fm_zalloc(sizeof(struct fm));
@@ -2590,11 +2598,6 @@ struct fm *fm_dev_init(unsigned int arg)
 		fm_work_get(fm->pwroff_wk);
 		fm->pwroff_wk->init(fm->pwroff_wk, fm_pwroff_work_func, (unsigned long)fm);
 	}
-
-	/* fm timer was created in fm_env_setp() */
-/* fm_timer_sys->init(fm_timer_sys, fm_timer_func, (unsigned long)g_fm_struct, fm_low_ops.ri.rds_bci_get(), 0); */
-/* fm_timer_sys->start(fm_timer_sys); */
-	fm_cust_config_setting();
 
 	g_fm_struct = fm;
 
