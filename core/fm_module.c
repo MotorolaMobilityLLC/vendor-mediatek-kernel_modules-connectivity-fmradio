@@ -479,23 +479,20 @@ static long fm_ops_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 		}
 	case FM_IOCTL_TOP_RDWR:
 		{
-			struct fm_top_rw_parm parm_ctl;
-
-			WCN_DBG(FM_INF | MAIN, "FM_IOCTL_TOP_RDWR\n");
-
 #if !DEBUG_FM
 #ifdef CONFIG_MTK_USER_BUILD
 			WCN_DBG(FM_ERR | MAIN, "Not support FM_IOCTL_TOP_RDWR\n");
 			ret = -EFAULT;
-			goto out;
 #else
+			struct fm_top_rw_parm parm_ctl;
+
+			WCN_DBG(FM_INF | MAIN, "FM_IOCTL_TOP_RDWR\n");
+
 			if (g_dbg_level != 0xfffffff7) {
 				WCN_DBG(FM_ERR | MAIN, "Not support FM_IOCTL_TOP_RDWR\n");
 				ret = -EFAULT;
 				goto out;
 			}
-#endif /* CONFIG_MTK_USER_BUILD */
-#endif /* !DEBUG_FM */
 			if (copy_from_user(&parm_ctl, (void *)arg, sizeof(struct fm_top_rw_parm))) {
 				WCN_DBG(FM_ALT | MAIN, "copy from user error\n");
 				ret = -EFAULT;
@@ -516,28 +513,28 @@ static long fm_ops_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 					goto out;
 				}
 			}
+#endif /* CONFIG_MTK_USER_BUILD */
+#endif /* !DEBUG_FM */
 
 			break;
 		}
 	case FM_IOCTL_HOST_RDWR:
 		{
-			struct fm_host_rw_parm parm_ctl;
-
-			WCN_DBG(FM_INF | MAIN, "FM_IOCTL_HOST_RDWR\n");
 
 #if !DEBUG_FM
 #ifdef CONFIG_MTK_USER_BUILD
 			WCN_DBG(FM_ERR | MAIN, "Not support FM_IOCTL_HOST_RDWR\n");
 			ret = -EFAULT;
-			goto out;
 #else
+			struct fm_host_rw_parm parm_ctl;
+
+			WCN_DBG(FM_INF | MAIN, "FM_IOCTL_HOST_RDWR\n");
+
 			if (g_dbg_level != 0xfffffff7) {
 				WCN_DBG(FM_ERR | MAIN, "Not support FM_IOCTL_HOST_RDWR\n");
 				ret = -EFAULT;
 				goto out;
 			}
-#endif /* CONFIG_MTK_USER_BUILD */
-#endif /* !DEBUG_FM */
 			if (copy_from_user(&parm_ctl, (void *)arg, sizeof(struct fm_host_rw_parm))) {
 				WCN_DBG(FM_ALT | MAIN, "copy from user error\n");
 				ret = -EFAULT;
@@ -564,6 +561,8 @@ static long fm_ops_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 					goto out;
 				}
 			}
+#endif /* CONFIG_MTK_USER_BUILD */
+#endif /* !DEBUG_FM */
 
 			break;
 		}
