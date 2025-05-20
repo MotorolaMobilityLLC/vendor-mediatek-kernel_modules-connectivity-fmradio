@@ -932,8 +932,8 @@ static bool drv_set_own(void)
 		return false;
 	}
 
-	/* wakeup conninfra */
-	drv_host_write(si, ei->reg_map[CONN_INFRA_WAKEPU_FM], 0x1);
+	/* wakeup conninfra, need write key(0x464D) after mt6858  */
+	drv_host_write(si, ei->reg_map[CONN_INFRA_WAKEPU_FM], 0x464D0001);
 
 	/* polling chipid */
 	for (i = 0; i < MAX_SET_OWN_COUNT; i++) {
@@ -996,7 +996,7 @@ static bool drv_clr_own(void)
 	struct fm_spi_interface *si = &fm_wcn_ops.si;
 	struct fm_ext_interface *ei = &fm_wcn_ops.ei;
 
-	drv_host_write(si, ei->reg_map[CONN_INFRA_WAKEPU_FM], 0x0);
+	drv_host_write(si, ei->reg_map[CONN_INFRA_WAKEPU_FM], 0x464D0000);
 
 	FM_UNLOCK(fm_wcn_ops.own_lock);
 
