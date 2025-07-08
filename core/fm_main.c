@@ -2312,9 +2312,10 @@ static signed int fm_callback_register(struct fm_callback *cb)
 	return 0;
 }
 
-static signed int fm_ops_register(struct fm_lowlevel_ops *ops)
+static signed int __fm_ops_register(struct fm_lowlevel_ops *ops)
 {
 	signed int ret = 0;
+	struct fm_hw_info hwinfo;
 
 	ret = fm_wcn_ops_register();
 	if (ret) {
@@ -2346,8 +2347,67 @@ static signed int fm_ops_register(struct fm_lowlevel_ops *ops)
 		return ret;
 	}
 
+	/* this wake_lock is used by legacy project */
+	if (fm_low_ops.bi.hwinfo_get) {
+		ret = fm_low_ops.bi.hwinfo_get(&hwinfo);
+		if (hwinfo.chip_id < FM_CHIP_CAN_SUSPEND) {
+			fm_wake_lock = fm_wakelock_create("fm_wakelock");
+			if (!fm_wake_lock) {
+				WCN_DBG(FM_ERR | MAIN,
+					"fm_wakelock_create Failed\n");
+				return -1;
+			}
+		} else {
+			fm_wake_lock = NULL;
+		}
+	}
+
 	return ret;
 }
+
+static signed short fm_cust_config_setting(void)
+{
+	unsigned short chipid = 0;
+	enum fm_cfg_chip_type type = FM_CHIP_TYPE_MAX;
+
+	if (fm_low_ops.bi.chipid_get)
+		chipid = fm_low_ops.bi.chipid_get();
+
+	if (chipid == 0) {
+		WCN_DBG(FM_ERR | MAIN, "Invalid chipid:0x%x\n", chipid);
+		return -1;
+	}
+
+	fm_which_chip(chipid, &type);
+	WCN_DBG(FM_NTC | MAIN, "chipid:0x%x, chip type:%d\n", chipid, type);
+
+	fm_cust_config_chip(chipid, type);
+	/* init customer config parameter */
+	fm_cust_config_setup(NULL);
+
+	return 0;
+}
+
+signed int fm_ops_register(void)
+{
+	signed int ret = 0;
+
+	if (fm_wcn_ops.ei.low_ops_register)
+		goto end;
+
+	ret = __fm_ops_register(&fm_low_ops);
+	if (ret != 0)
+		goto end;
+
+	ret = fm_cust_config_setting();
+	if (ret != 0)
+		goto end;
+
+	WCN_DBG(FM_NTC | MAIN, "fm ops registered\n");
+end:
+	return ret;
+}
+
 static signed int fm_callback_unregister(struct fm_callback *cb)
 {
 	if (cb == NULL) {
@@ -2390,30 +2450,10 @@ static signed int fm_ops_unregister(struct fm_lowlevel_ops *ops)
 	return ret;
 }
 
-static signed short fm_cust_config_setting(void)
-{
-	unsigned short chipid = 0;
-	enum fm_cfg_chip_type type = FM_CHIP_TYPE_MAX;
-
-	if (fm_low_ops.bi.chipid_get)
-		chipid = fm_low_ops.bi.chipid_get();
-	fm_which_chip(chipid, &type);
-	WCN_DBG(FM_NTC | MAIN, "chipid:0x%x, chip type:%d\n", chipid, type);
-
-	fm_cust_config_chip(chipid, type);
-	/* init customer config parameter */
-	fm_cust_config_setup(NULL);
-
-	return 0;
-}
-
 struct fm *fm_dev_init(unsigned int arg)
 {
 	signed int ret = 0;
 	struct fm *fm = NULL;
-
-/* if (!fm_low_ops.ri.rds_bci_get) */
-/* return NULL; */
 
 	/* alloc fm main data structure */
 	fm = fm_zalloc(sizeof(struct fm));
@@ -2558,11 +2598,6 @@ struct fm *fm_dev_init(unsigned int arg)
 		fm_work_get(fm->pwroff_wk);
 		fm->pwroff_wk->init(fm->pwroff_wk, fm_pwroff_work_func, (unsigned long)fm);
 	}
-
-	/* fm timer was created in fm_env_setp() */
-/* fm_timer_sys->init(fm_timer_sys, fm_timer_func, (unsigned long)g_fm_struct, fm_low_ops.ri.rds_bci_get(), 0); */
-/* fm_timer_sys->start(fm_timer_sys); */
-	fm_cust_config_setting();
 
 	g_fm_struct = fm;
 
@@ -2728,16 +2763,8 @@ signed int fm_dev_destroy(struct fm *fm)
 signed int fm_env_setup(void)
 {
 	signed int ret = 0;
-	struct fm_hw_info hwinfo;
 
 	WCN_DBG(FM_NTC | MAIN, "%s\n", __func__);
-
-	ret = fm_ops_register(&fm_low_ops);
-	if (ret)
-		return ret;
-
-	WCN_DBG(FM_NTC | MAIN, "fm ops registered\n");
-
 
 	fm_ops_lock = fm_lock_create("ops_lock");
 	if (!fm_ops_lock)
@@ -2798,20 +2825,6 @@ signed int fm_env_setup(void)
 	if (ret) {
 		WCN_DBG(FM_ERR | MAIN, "fm link setup Failed\n");
 		return -1;
-	}
-
-	/* this wake_lock is used by legacy project */
-	if (fm_low_ops.bi.hwinfo_get) {
-		ret = fm_low_ops.bi.hwinfo_get(&hwinfo);
-		if (hwinfo.chip_id < FM_CHIP_CAN_SUSPEND) {
-			fm_wake_lock = fm_wakelock_create("fm_wakelock");
-			if (!fm_wake_lock) {
-				WCN_DBG(FM_ERR | MAIN, "fm_wakelock_init Failed\n");
-				return -1;
-			}
-		} else {
-			fm_wake_lock = NULL;
-		}
 	}
 
 	return ret;
